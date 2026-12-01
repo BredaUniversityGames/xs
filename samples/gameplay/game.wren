@@ -11,7 +11,7 @@ class Game {
         Entity.initialize()        
         __time = 0
         __score = 0
-        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 40)
+        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 48)
         __background = Background.new()
 
         // Create player

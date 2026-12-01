@@ -355,7 +355,7 @@ class Game {
         System.print("Wren Attribute-Based Entity Inspection")
         System.print("========================================")
 
-        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 20)
+        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 24)
 
         // Create simulated entities with components
         System.print("\n--- Creating Test Entities ---")

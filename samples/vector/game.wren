@@ -8,7 +8,7 @@ class Game {
     static initialize() {        
         __time = 0
         __image = Render.loadImage("[game]/images/gradient.png")
-        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 40)
+        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 48)
         __testShape = Render.loadShape("[game]/svg/test.svg")        
         __background = Background.new()
 

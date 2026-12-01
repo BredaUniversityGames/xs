@@ -27,9 +27,21 @@ class Type {
     static food     { 1 << 19 }
     static entrance { 1 << 20 }
     static exit     { 1 << 21 }
+
+    // More characters (kept after the items so existing bits don't move)
+    static bat      { 1 << 22 }
+    static spider   { 1 << 23 }
+    static rat      { 1 << 24 }
+    static snake    { 1 << 25 }
+    static crab     { 1 << 26 }
+    static cultist  { 1 << 27 }
+    static demon    { 1 << 28 }
+    static scorpion { 1 << 29 }
+    static beetle   { 1 << 30 }
+    static shroom   { 1 << 31 } // Last free bit: tags are 32-bit masks
     
     // Combine multiple types
-    static monster { mage | skeleton | ghost | knight | crusader | slime | dragon | ogre | tome }
+    static monster { mage | skeleton | ghost | knight | crusader | slime | dragon | ogre | tome | bat | spider | rat | snake | crab | cultist | demon | scorpion | beetle | shroom }
     static enemy   { monster }
     static item    { door | key | chest | pot | helmet | armor | sword | food }
     static block   { wall | player | enemy | door }

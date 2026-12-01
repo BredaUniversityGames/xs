@@ -9,7 +9,7 @@ class Game {
         System.print("JSON API Test (C++ Implementation)")
         System.print("========================================")
 
-        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 20)
+        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 24)
         __results = []
         __allPassed = true
 

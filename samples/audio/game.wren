@@ -18,8 +18,8 @@ class Game {
         // Load visuals
         var image = Render.loadImage("[shared]/images/white.png")
         __sprite = Render.createSprite(image, 0, 0, 1, 1)
-        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 32)
-        __smallFont = Render.loadFont("[shared]/fonts/selawk.ttf", 24)
+        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 38)
+        __smallFont = Render.loadFont("[shared]/fonts/selawk.ttf", 29)
         
         // Initialize state
         __time = 0

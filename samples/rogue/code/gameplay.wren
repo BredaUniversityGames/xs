@@ -470,7 +470,7 @@ class Monster is Character {
 
  class UI {
     construct new() {
-        _font = Render.loadFont("[game]/assets/FutilePro.ttf", 14)
+        _font = Render.loadFont("[game]/assets/FutilePro.ttf", 16)
         var icons : Num = Render.loadImage("[game]/assets/monochrome.png")        
         _heart = Render.createGridSprite(icons, 49, 22, 532)
         _armor = Render.createGridSprite(icons, 49, 22, 236)
@@ -524,23 +524,37 @@ class Gameplay {
 
     static initialize() {
         __state = playerTurn
-        __font = Render.loadFont("[game]/assets/FutilePro.ttf", 7)
+        __font = Render.loadFont("[game]/assets/FutilePro.ttf", 8)
 
         var preview = Render.loadImage("[game]/assets/tileset.png")
-        var r = 16
-        var c = 16
+        var c = 16 // columns
+        var r = 32 // rows
         __tiles = {
-            Type.empty: Render.createGridSprite(preview, r, c, 0),
-            Type.floor: Render.createGridSprite(preview, r, c, 66),
-            Type.wall: Render.createGridSprite(preview, r, c, 18),
-            Type.player: Render.createGridSprite(preview, r, c, 128),
-            Type.mage: Render.createGridSprite(preview, r, c, 164),
-            Type.skeleton: Render.createGridSprite(preview, r, c, 148),
-            Type.ghost: Render.createGridSprite(preview, r, c, 132),
-            Type.knight: Render.createGridSprite(preview, r, c, 180),
-            Type.crusader: Render.createGridSprite(preview, r, c, 196),
-            Type.slime: Render.createGridSprite(preview, r, c, 212)        
+            Type.empty: Render.createGridSprite(preview, c, r, 0),
+            Type.floor: Render.createGridSprite(preview, c, r, 66),
+            Type.wall: Render.createGridSprite(preview, c, r, 18),
+            Type.player: Render.createGridSprite(preview, c, r, 128),
+            Type.mage: Render.createGridSprite(preview, c, r, 164),
+            Type.skeleton: Render.createGridSprite(preview, c, r, 148),
+            Type.ghost: Render.createGridSprite(preview, c, r, 132),
+            Type.knight: Render.createGridSprite(preview, c, r, 180),
+            Type.crusader: Render.createGridSprite(preview, c, r, 196),
+            Type.slime: Render.createGridSprite(preview, c, r, 212),
+            Type.bat: Render.createGridSprite(preview, c, r, 228),
+            Type.spider: Render.createGridSprite(preview, c, r, 232),
+            Type.rat: Render.createGridSprite(preview, c, r, 236),
+            Type.snake: Render.createGridSprite(preview, c, r, 244),
+            Type.tome: Render.createGridSprite(preview, c, r, 248),
+            Type.crab: Render.createGridSprite(preview, c, r, 256),
+            Type.cultist: Render.createGridSprite(preview, c, r, 260),
+            Type.demon: Render.createGridSprite(preview, c, r, 264),
+            Type.scorpion: Render.createGridSprite(preview, c, r, 268),
+            Type.beetle: Render.createGridSprite(preview, c, r, 272),
+            Type.shroom: Render.createGridSprite(preview, c, r, 276)
         }
+
+        // 50% checkerboard in the background colour, drawn over visited tiles (fog of war)
+        __fog = Render.createGridSprite(preview, c, r, 280)
 
         __message = "A hero is born"
         __timer = Data.getNumber("Message Time", Data.game)    
@@ -568,6 +582,7 @@ class Gameplay {
         }
 
     
+        if(Hero.hero == null) return // The hero died, nothing left to track
         var room = getCurrentRoom()
         if(room != null) __room = room 
         enableEntitiesInCurrentRoom()
@@ -693,13 +708,15 @@ class Gameplay {
                 for(y in 0...Level.height) {
                     var r = Level.rendering[x, y]
                     if(r == null) continue
-                    var color : Num = 0xFFFFFF00
-                    if(__visibility[x, y] == Visibility.visited) color = 0xFFFFFF40
-                    if(__visibility[x, y] == Visibility.visible) color = 0xFFFFFFFF
+                    var visibility = __visibility[x, y]
+                    if(visibility == Visibility.hidden) continue
                     var px = Level.calculatePos(x, y).x
                     var py = Level.calculatePos(x, y).y
-                    var t = Level.gameplay[x, y]
-                    Render.sprite(r, px, py, 0.0, 1.0, 0.0, color, 0x0, Render.spriteCenter)                        
+                    Render.sprite(r, px, py, 0.0, 1.0, 0.0, 0xFFFFFFFF, 0x0, Render.spriteCenter)
+                    // Visited but not currently visible: dither it instead of fading it
+                    if(visibility == Visibility.visited) {
+                        Render.sprite(__fog, px, py, 0.5, 1.0, 0.0, 0xFFFFFFFF, 0x0, Render.spriteCenter)
+                    }
                 }
             }
 

@@ -18,11 +18,11 @@ class Decorator {
 
         // Load all the tiles that are floor for rendering 
         var tilest = Render.loadImage("[game]/assets/tileset.png")        
-        var rows : Num = 16
+        var rows : Num = 32
         var cols : Num = 16
         var tiles : List = []
-        for(i in 0...256) {
-            var gs = Render.createGridSprite(tilest, rows, cols, i)
+        for(i in 0...(rows * cols)) {
+            var gs = Render.createGridSprite(tilest, cols, rows, i)
             tiles.add(gs)
         }
         

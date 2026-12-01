@@ -29,7 +29,7 @@ class Game {
         __hd = Render.createSprite(image, 0, 0, 1, 1)
 
         // xs supports true type fonts
-        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 40)
+        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 48)
     }    
 
     // The update method is called once per tick.

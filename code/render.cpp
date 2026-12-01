@@ -121,37 +121,42 @@ int xs::render::load_font(const std::string& font_file, double size)
 	if (!stbtt_InitFont(&font.info, font.buffer_ptr, 0))
 		log::info("initializing font has failed");
 	
-	// calculate by what factor to scale the font at render time
-	int ascent;
-	int descent;
-	int lineGap;
-	stbtt_GetFontVMetrics(&font.info, &ascent, &descent, &lineGap);
-	font.scale = (size / double(ascent - descent));
+	// Size is the em size in pixels (like CSS or any design tool). Pixel fonts are
+	// drawn on an em grid (e.g. 16 font pixels per em), so loading them at a multiple
+	// of that grid maps every font pixel to whole screen pixels and keeps them crisp.
+	// (Sizing by ascent - descent, stb's default, gives fractional pixels for most fonts.)
+	font.scale = stbtt_ScaleForMappingEmToPixels(&font.info, (float)size);
 
-	// calculate how big the font atlas png should be
+	// Estimate how big the font atlas should be; grow it if the glyphs don't fit
 	int requiredPixels = (int)size * (int)size * FONT_ATLAS_NR_CHARACTERS;
 	auto dimension = tools::next_power_of_two((uint32)sqrt(requiredPixels));
 
 	image img;
-	img.width = dimension;
-	img.height = dimension;
-	auto bitmap = static_cast<unsigned char*>(malloc(img.width * img.height));
-	assert(bitmap != nullptr);
-
-	// pack font
+	unsigned char* bitmap = nullptr;
 	font.packed_chars.resize(FONT_ATLAS_NR_CHARACTERS);
-	
-	// pack font
-	stbtt_pack_context pc;
-	stbtt_PackBegin(&pc, bitmap, img.width, img.height, 0, 2, nullptr);
-	stbtt_PackFontRange(
-		&pc,
-		font.buffer_ptr,
-		0, (float)size,
-		FONT_ATLAS_MIN_CHARACTER,
-		FONT_ATLAS_NR_CHARACTERS,
-		&font.packed_chars[0]);
-	stbtt_PackEnd(&pc);
+	for (int attempt = 0; attempt < 4; attempt++, dimension *= 2)
+	{
+		img.width = dimension;
+		img.height = dimension;
+		free(bitmap);
+		bitmap = static_cast<unsigned char*>(malloc(img.width * img.height));
+		assert(bitmap != nullptr);
+
+		// Negative size tells stb to map the em (not ascent - descent) to pixels
+		stbtt_pack_context pc;
+		stbtt_PackBegin(&pc, bitmap, img.width, img.height, 0, 2, nullptr);
+		int packed = stbtt_PackFontRange(
+			&pc,
+			font.buffer_ptr,
+			0, STBTT_POINT_SIZE((float)size),
+			FONT_ATLAS_MIN_CHARACTER,
+			FONT_ATLAS_NR_CHARACTERS,
+			&font.packed_chars[0]);
+		stbtt_PackEnd(&pc);
+		if (packed)
+			break;
+		log::warn("Font {} at size {} did not fit a {}x{} atlas, growing", font_file, size, dimension, dimension);
+	}
 
 	// make the image monochrome; preserve alpha
 	auto n = img.width * img.height;
@@ -262,24 +267,26 @@ void xs::render::text(
 	// Center text has been calculated, remove the flag
 	flags = flags & ~xs::render::sprite_flags::center;
 
+	// Glyphs are rasterized aligned to whole pixels in the atlas, so they are drawn on
+	// whole pixels too; otherwise the texture filter smears them across two pixels.
+	// The pen position (begin) keeps the fractional advances so spacing stays accurate.
+	const double baseline = std::round(y);
+
 	// Render text
 	for (size_t i = 0; i < text.size(); i++)
 	{
 		const int charIndex = text[i] - FONT_ATLAS_MIN_CHARACTER;
 
+		// quad.x0 is the glyph bitmap's (whole pixel) offset from the pen, bearing included
 		stbtt_aligned_quad quad;
 		float tx = 0;
 		float ty = 0;
-
 		stbtt_GetPackedQuad(&font.packed_chars[0], img.width, img.height, charIndex, &tx, &ty, &quad, 0);
 		const int glyphIndex = stbtt_FindGlyphIndex(&font.info, text[i]);
 
 		int advance_i = 0, bearing_i = 0;
 		stbtt_GetGlyphHMetrics(&font.info, glyphIndex, &advance_i, &bearing_i);
 		double advance = advance_i * font.scale;
-		double bearing = bearing_i * font.scale;
-		tx *= (float)font.scale;
-		ty *= (float)font.scale;
 
 		// Kerning to next letter
 		float kerning = 0.0f;
@@ -292,7 +299,7 @@ void xs::render::text(
 		}
 
 		auto sprite = create_sprite(font.image_id, quad.s0, quad.t0, quad.s1, quad.t1);
-		xs::render::sprite(sprite, begin + bearing, y - quad.y1, z, 1, 0, multiply, add, flags);
+		xs::render::sprite(sprite, std::round(begin) + quad.x0, baseline - quad.y1, z, 1, 0, multiply, add, flags);
 
 		begin += advance + kerning;		
 	}

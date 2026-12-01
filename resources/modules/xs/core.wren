@@ -21,7 +21,8 @@ class Render {
     foreign static loadShape(path: String) -> Num
 
     /// Loads a font into a font atlas and returns a font ID
-    /// Font will be rasterized at the specified size
+    /// Size is the em size in pixels, as in CSS or design tools
+    /// Load pixel fonts at (a multiple of) their native size to keep them crisp
     foreign static loadFont(font: String, size: Num) -> Num
 
     /// Gets the width in pixels of a loaded image
