@@ -318,6 +318,9 @@ class GridSprite is Sprite {
 
         // assert columns or rows should be above one
 
+        _image = image
+        _columns = columns
+        _rows = rows
         _sprites = []
         var ds = 1 / columns
         var dt = 1 / rows
@@ -332,6 +335,13 @@ class GridSprite is Sprite {
         _idx = 0
         sprite_ = _sprites[_idx]
     }
+
+    /// Gets the image ID of the sheet
+    image -> Num { _image }
+    /// Gets the number of columns in the sheet
+    columns -> Num { _columns }
+    /// Gets the number of rows in the sheet
+    rows -> Num { _rows }
 
     /// Sets the current frame index
     idx=(i: Num) {
@@ -356,38 +366,25 @@ class AnimatedSprite is GridSprite {
     /// fps determines how fast animations play - higher values = faster animations
     construct new(image, columns: Num, rows: Num, fps: Num) {
         super(image, columns, rows)
-        _animations = {}
-        _time = 0.0
-        _flipFrames = 1.0 / (fps + 1)
-        _frameTime = 0.0
-        _currentName = ""
-        _currentFrame = 0
-        // _frame = 0
-        _mode = AnimatedSprite.loop
+        init_(fps)
     }
 
     /// Creates an AnimatedSprite from an animation sheet file (.xsanim)
     /// The file contains image path, columns, rows, fps, and animation definitions
+    /// An image path without a [wildcard] is relative to the .xsanim file
     construct new(sheetPath) {
         // Read and parse the animation sheet file
         var data = Json.load(sheetPath)
         
         // Extract grid parameters
-        var imagePath = data["image"]
+        var imagePath = AnimatedSprite.resolvePath_(sheetPath, data["image"])
         var columns = data["columns"]
         var rows = data["rows"]
         var fps = data["fps"]
         
         // Initialize as GridSprite with the specified parameters
         super(imagePath, columns, rows)
-
-        _animations = {}
-        _time = 0.0
-        _flipFrames = 1.0 / (fps + 1)
-        _frameTime = 0.0
-        _currentName = ""
-        _currentFrame = 0
-        _mode = AnimatedSprite.loop
+        init_(fps)
         
         // Load all animations from the file
         var animations = data["animations"]
@@ -396,32 +393,55 @@ class AnimatedSprite is GridSprite {
         }
     }
 
-    /// Updates the animation frame based on delta time
+    init_(fps) {
+        _animations = {}
+        _frameTime = 0.0
+        _currentName = ""
+        _currentFrame = 0
+        _done = false
+        _speed = 1.0
+        _mode = AnimatedSprite.loop
+        this.fps = fps
+    }
+
+    // Resolves a path from inside a sheet file relative to the sheet's folder
+    static resolvePath_(sheetPath, path) {
+        if(path.startsWith("[") || path.startsWith("/") || path.contains(":")) return path
+        var slash = -1
+        for(i in 0...sheetPath.count) {
+            if(sheetPath[i] == "/" || sheetPath[i] == "\\") slash = i
+        }
+        if(slash < 0) return path
+        return sheetPath[0..slash] + path
+    }
+
+    /// Updates the animation frame based on delta time (scaled by speed)
     update(dt: Num) {
-        if(_currentName == "") {
+        if(_currentName == "" || _done) {
             return
         }
 
         var currentAnimation = _animations[_currentName]
+        _frameTime = _frameTime + dt * _speed
 
-        _frameTime = _frameTime + dt
-
-        if(_frameTime >= _flipFrames) {
-            if(_mode == AnimatedSprite.once) {
-                _currentFrame = (_currentFrame + 1)
-                if(_currentFrame >= currentAnimation.count) {
-                    _currentFrame = currentAnimation.count - 1
-                }
-            } else if(_mode == AnimatedSprite.loop) {
+        // Carry over the leftover time so the playback rate stays exact,
+        // and catch up on multiple frames if dt is large
+        while(_frameTime >= _frameDuration) {
+            _frameTime = _frameTime - _frameDuration
+            if(_mode == AnimatedSprite.loop) {
                 _currentFrame = (_currentFrame + 1) % currentAnimation.count
-            } else if (_mode == AnimatedSprite.destroy) {
+            } else if(_currentFrame < currentAnimation.count - 1) {
                 _currentFrame = _currentFrame + 1
-                if(_currentFrame == currentAnimation.count) {
+            } else {
+                // The last frame has been shown for its full duration
+                _done = true
+                _frameTime = 0.0
+                if(_mode == AnimatedSprite.destroy) {
                     owner.delete()
                     return
                 }
+                break
             }
-            _frameTime = 0.0
         }
 
         idx = currentAnimation[_currentFrame]
@@ -442,7 +462,17 @@ class AnimatedSprite is GridSprite {
         if(_animations.containsKey(name)) {
             _currentFrame = 0
             _currentName = name
+            _frameTime = 0.0
+            _done = false
+            idx = _animations[name][0]
         }
+    }
+
+    /// Sets the mode and plays the animation with the given name from the first frame
+    /// Example: playAnimation("jump", AnimatedSprite.once)
+    playAnimation(name: String, mode: Num) {
+        _mode = mode
+        playAnimation(name)
     }
 
     /// Randomizes the current frame within the current animation
@@ -450,12 +480,44 @@ class AnimatedSprite is GridSprite {
         _currentFrame = random.int(0, _animations[_currentName].count)
     }
 
+    /// Checks if an animation with the given name exists
+    hasAnimation(name: String) -> Bool { _animations.containsKey(name) }
+    /// Gets the names of all the animations
+    animations -> List { _animations.keys.toList }
+    /// Gets the frame (sheet) indices of the animation with the given name
+    frames(name: String) -> List { _animations[name] }
+
+    /// Gets the name of the playing animation (empty if none)
+    animation -> String { _currentName }
+    /// Gets the current frame within the playing animation (0 is the first frame)
+    frame -> Num { _currentFrame }
+    /// Gets the number of frames in the playing animation
+    frameCount -> Num { _currentName == "" ? 0 : _animations[_currentName].count }
+
+    /// Gets the frame rate (frames per second)
+    #!inspect(type = "number")
+    fps -> Num { _fps }
+    /// Sets the frame rate (frames per second)
+    #!inspect
+    fps=(f: Num) {
+        _fps = f
+        _frameDuration = f > 0 ? 1.0 / f : Num.infinity
+    }
+
+    /// Gets the playback speed multiplier (1 is normal speed, 2 is twice as fast)
+    #!inspect(type = "number")
+    speed -> Num { _speed }
+    /// Sets the playback speed multiplier
+    /// Useful for matching an animation to movement speed or fitting it to a duration
+    #!inspect
+    speed=(s: Num) { _speed = s }
+
     /// Gets the animation mode
     mode -> Num { _mode }
     /// Sets the animation mode (once, loop, or destroy)
     mode=(m: Num) { _mode = m }
-    /// Checks if animation has finished (for non-looping animations)
-    isDone -> Bool { _mode != AnimatedSprite.loop && _currentFrame == _animations[_currentName].count - 1}
+    /// Checks if a non-looping animation has finished (its last frame has been shown)
+    isDone -> Bool { _done }
 
     /// Play animation once and stop on the last frame
     static once -> Num { 0 }

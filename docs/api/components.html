@@ -325,142 +325,215 @@
 <p>Creates a GridSprite from an image divided into columns and rows</p>
 </div>
 
-<h3><code>idx=(i: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L337" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>image -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L340" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the image ID of the sheet</p>
+</div>
+
+<h3><code>columns -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L342" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the number of columns in the sheet</p>
+</div>
+
+<h3><code>rows -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L344" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the number of rows in the sheet</p>
+</div>
+
+<h3><code>idx=(i: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L347" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Sets the current frame index</p>
 </div>
 
-<h3><code>idx -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L343" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>idx -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L353" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Gets the current frame index</p>
 </div>
 
-<h3><code>[i: Num] -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L346" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>[i: Num] -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L356" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Gets the sprite ID at the given frame index</p>
 </div>
 
 <hr>
-<h2>Class AnimatedSprite <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L354" style="font-size: 0.6em; opacity: 0.6;">↗</a></h2>
+<h2>Class AnimatedSprite <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L364" style="font-size: 0.6em; opacity: 0.6;">↗</a></h2>
 <div class="api-method">
 <p>Sprite with animation support for playing frame sequences from a sprite sheet</p>
 <p>Use addAnimation() to define named animations, then playAnimation() to start them</p>
 <p>Call update(dt) each frame to advance the animation</p>
 </div>
 
-<h3><code>construct new(image, columns: Num, rows: Num, fps: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L357" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>construct new(image, columns: Num, rows: Num, fps: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L367" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Creates an AnimatedSprite with the given frame rate (frames per second)</p>
 <p>fps determines how fast animations play - higher values = faster animations</p>
 </div>
 
-<h3><code>construct new(sheetPath)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L371" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>construct new(sheetPath)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L375" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Creates an AnimatedSprite from an animation sheet file (.xsanim)</p>
 <p>The file contains image path, columns, rows, fps, and animation definitions</p>
+<p>An image path without a [wildcard] is relative to the .xsanim file</p>
 </div>
 
-<h3><code>update(dt: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L400" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>update(dt: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L419" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
-<p>Updates the animation frame based on delta time</p>
+<p>Updates the animation frame based on delta time (scaled by speed)</p>
 </div>
 
-<h3><code>addAnimation(name: String, frames: List)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L433" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>addAnimation(name: String, frames: List)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L453" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Adds a named animation with a list of frame indices</p>
 <p>Frame indices correspond to positions in the sprite sheet (0-indexed, left to right, top to bottom)</p>
 <p>Example: addAnimation(&quot;walk&quot;, [0, 1, 2, 3])</p>
 </div>
 
-<h3><code>playAnimation(name: String)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L441" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>playAnimation(name: String)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L461" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Plays the animation with the given name, restarting from the first frame</p>
 <p>Does nothing if the animation name doesn&#x27;t exist</p>
 </div>
 
-<h3><code>randomizeFrame(random: Random)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L449" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>playAnimation(name: String, mode: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L473" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Sets the mode and plays the animation with the given name from the first frame</p>
+<p>Example: playAnimation(&quot;jump&quot;, AnimatedSprite.once)</p>
+</div>
+
+<h3><code>randomizeFrame(random: Random)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L479" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Randomizes the current frame within the current animation</p>
 </div>
 
-<h3><code>mode -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L454" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>hasAnimation(name: String) -&gt; Bool</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L484" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Checks if an animation with the given name exists</p>
+</div>
+
+<h3><code>animations -&gt; List</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L486" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the names of all the animations</p>
+</div>
+
+<h3><code>frames(name: String) -&gt; List</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L488" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the frame (sheet) indices of the animation with the given name</p>
+</div>
+
+<h3><code>animation -&gt; String</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L491" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the name of the playing animation (empty if none)</p>
+</div>
+
+<h3><code>frame -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L493" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the current frame within the playing animation (0 is the first frame)</p>
+</div>
+
+<h3><code>frameCount -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L495" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the number of frames in the playing animation</p>
+</div>
+
+<h3><code>fps -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L499" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the frame rate (frames per second)</p>
+</div>
+
+<h3><code>fps=(f: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L502" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Sets the frame rate (frames per second)</p>
+</div>
+
+<h3><code>speed -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L509" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Gets the playback speed multiplier (1 is normal speed, 2 is twice as fast)</p>
+</div>
+
+<h3><code>speed=(s: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L513" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<div class="api-method">
+<p>Sets the playback speed multiplier</p>
+<p>Useful for matching an animation to movement speed or fitting it to a duration</p>
+</div>
+
+<h3><code>mode -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L516" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Gets the animation mode</p>
 </div>
 
-<h3><code>mode=(m: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L456" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>mode=(m: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L518" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Sets the animation mode (once, loop, or destroy)</p>
 </div>
 
-<h3><code>isDone -&gt; Bool</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L458" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>isDone -&gt; Bool</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L520" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
-<p>Checks if animation has finished (for non-looping animations)</p>
+<p>Checks if a non-looping animation has finished (its last frame has been shown)</p>
 </div>
 
-<h3><code>static once -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L461" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>static once -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L523" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Play animation once and stop on the last frame</p>
 </div>
 
-<h3><code>static loop -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L463" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>static loop -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L525" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Loop animation continuously (default behavior)</p>
 </div>
 
-<h3><code>static destroy -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L465" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>static destroy -&gt; Num</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L527" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Delete the owning entity when animation completes (useful for effects)</p>
 </div>
 
 <hr>
-<h2>Class Relation <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L471" style="font-size: 0.6em; opacity: 0.6;">↗</a></h2>
+<h2>Class Relation <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L533" style="font-size: 0.6em; opacity: 0.6;">↗</a></h2>
 <div class="api-method">
 <p>Makes an entity follow its parent&#x27;s position with an offset</p>
 </div>
 
-<h3><code>construct new(parent: Entity)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L473" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>construct new(parent: Entity)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L535" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Creates a Relation that follows the given parent entity</p>
 </div>
 
-<h3><code>update(dt: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L480" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>update(dt: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L542" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Updates position to follow parent (with rotation support)</p>
 </div>
 
-<h3><code>offset -&gt; Vec2</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L494" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>offset -&gt; Vec2</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L556" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Gets the offset from parent position</p>
 </div>
 
-<h3><code>offset=(o: Vec2)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L496" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>offset=(o: Vec2)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L558" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Sets the offset from parent position</p>
 </div>
 
-<h3><code>parent -&gt; Entity</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L498" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>parent -&gt; Entity</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L560" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Gets the parent entity</p>
 </div>
 
 <hr>
-<h2>Class Ownership <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L504" style="font-size: 0.6em; opacity: 0.6;">↗</a></h2>
+<h2>Class Ownership <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L566" style="font-size: 0.6em; opacity: 0.6;">↗</a></h2>
 <div class="api-method">
 <p>Deletes this entity when its parent is deleted</p>
 </div>
 
-<h3><code>construct new(parent: Entity)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L506" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>construct new(parent: Entity)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L568" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Creates an Ownership component tied to the given parent entity</p>
 </div>
 
-<h3><code>update(dt: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L512" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>update(dt: Num)</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L574" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Checks if parent is deleted and deletes this entity if so</p>
 </div>
 
-<h3><code>parent -&gt; Entity</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L519" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
+<h3><code>parent -&gt; Entity</code> <a href="https://github.com/BredaUniversityGames/xs/blob/main/resources/modules/xs/components.wren#L581" style="font-size: 0.7em; opacity: 0.6;">↗</a></h3>
 <div class="api-method">
 <p>Gets the parent entity</p>
 </div>

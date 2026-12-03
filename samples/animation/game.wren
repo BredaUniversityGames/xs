@@ -1,51 +1,62 @@
-// The xs module is where the inteface to the engine is
-import "xs/core" for Render, Data
-// The xs_math module where you will find the math tools and 
-// a handy color class
-import "xs/math" for Math, Color
+// Animation sample
+//
+// A hero that walks, runs, jumps, falls, lands and attacks, with all of the
+// animations coming from one sprite sheet, described in animation.xsanim
+// (made with the animation editor in the xs VS Code extension).
+//
+// Things to look at:
+//   hero.wren     - a state machine that picks the animation, and sets how
+//                   fast it plays to match the movement (no sliding feet)
+//   hud.wren      - reads back what the animated sprite is doing
+//   game.json     - speeds, gravity and colors you can tweak while it runs
+//
+// Controls: arrows/A D walk, hold Z run, space jump, X attack,
+//           T slow motion (a gamepad works too)
 
-// The game class it the entry point to your game
+import "xs/math" for Vec2
+import "xs/ec" for Entity
+import "xs/components" for Transform, Renderable, AnimatedSprite
+import "stage" for Stage
+import "dust" for Dust
+import "hero" for Hero
+import "hud" for Hud
+import "controls" for Controls
+
 class Game {
+    static initialize() {
+        Entity.initialize()
+        Stage.initialize()
+        Dust.initialize()
+        Hud.initialize()
 
-    // The init method is called when all system have been created.
-    // You can initialize you game specific data here.
-    static initialize() {        
-        System.print("init")
+        // The hero is an entity with three components: where it is,
+        // the animated sprite that draws it, and the logic that drives both.
+        // It starts above the screen and drops in.
+        var hero = Entity.new()
+        hero.name = "Hero"
+        hero.add(Transform.new(Vec2.new(-270, 200)))
+        hero.add(AnimatedSprite.new("[game]/animation.xsanim"))
+        __hero = hero.add(Hero.new())
 
-        // The "__" means that __time is a static variable (belongs to the class)
-        __time = 0
-
-        // Variable that exists only in this function 
-        var image = Render.loadImage("[shared]/images/white.png")
-        __sprite = Render.createSprite(image, 0, 0, 1, 1)
-        
-        // xs supports true type fonts
-        __font = Render.loadFont("[shared]/fonts/selawk.ttf", 48)
-    }    
-
-    // The update method is called once per tick.
-    // Gameplay code goes here.
-    static update(dt) {
-        __time = __time + dt
+        __timeScale = 1
     }
 
-    // The render method is called once per tick, right after update.
-    static render() {
-        // Render a gradient background
-        var fromColor = Data.getColor("From Color")
-        var toColor = Data.getColor("To Color")
-        fromColor = Color.fromNum(fromColor)
-        toColor = Color.fromNum(toColor)
-        var angle = __time.sin * 0.5 + 0.5
-        for(i in 0...16) {            
-            var x = (i + 1) * -128 + 640
-            var offset = (__time + i).sin * 40.0
-            var t = i / 16  
-            var color = fromColor * (1 - t) + toColor * t
-            Render.sprite(__sprite, x + offset, -360, -i, 320, Math.pi * -0.25, color.toNum, 0x00000000, 0)    
+    static update(dt) {
+        if(Controls.slowMotionPressed) {
+            __timeScale = __timeScale == 1 ? 0.5 : (__timeScale == 0.5 ? 0.2 : 1)
         }
 
-        // Render text
-        Render.text(__font, "Made with xs!", 0, -120, 1, 0xffffffff, 0x00000000, Render.spriteCenterX)   
+        // Slow motion is just a smaller dt; the animations follow along
+        dt = dt * __timeScale
+        Entity.update(dt)
+        Dust.update(dt)
+    }
+
+    static render() {
+        Stage.render()
+        __hero.renderShadow()
+        Renderable.render()
+        Dust.render()
+        Hud.render(__hero, __timeScale)
     }
 }

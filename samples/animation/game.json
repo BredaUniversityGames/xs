@@ -1,10 +1,30 @@
 {
-    "From Color": {
+    "Blocks": {
         "type": "color",
-        "value": 9961471
+        "value": 2808469247
     },
-    "To Color": {
+    "Gravity": {
+        "type": "number",
+        "value": 800.0
+    },
+    "Ground": {
         "type": "color",
-        "value": 4278190080
+        "value": 2808469247
+    },
+    "Jump Speed": {
+        "type": "number",
+        "value": 340.0
+    },
+    "Run Speed": {
+        "type": "number",
+        "value": 88.0
+    },
+    "Sky": {
+        "type": "color",
+        "value": 3924421119
+    },
+    "Walk Speed": {
+        "type": "number",
+        "value": 35.0
     }
 }

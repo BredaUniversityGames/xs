@@ -36,7 +36,7 @@ class Game {
         __width = Data.getNumber("Level Width", Data.game)  // Get the width of the level from the game.json data file.
         __height = Data.getNumber("Level Height", Data.game) // All Data variables are visible from the UI
         __background = Background.new() // All variables that start with __ are static variables
-        __font = Render.loadFont("[game]/assets/monogram.ttf", 16)
+        __font = Render.loadFont("[shared]/fonts/monogram.ttf", 16)
         __tileSize = 16
         var r = 49
         var c = 22
